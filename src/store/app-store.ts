@@ -64,7 +64,7 @@ interface AppStore {
 
   // estudo
   answerQuestion(questionId: string, selectedId: string): { correct: boolean; outcome: Outcome };
-  finishExam(exam: Omit<ExamAttempt, "correct" | "id">): ExamAttempt;
+  finishExam(exam: Omit<ExamAttempt, "correct" | "id">): { exam: ExamAttempt; outcome: Outcome };
   reviewCard(cardId: string, grade: CardGrade): void;
   logStudy(input: { subjectId: string; topicId?: string; minutes: number; sessionId?: string }): void;
   markRead(topicId: string): void;
@@ -215,7 +215,7 @@ export const useAppStore = create<AppStore>((set, get) => {
     finishExam(exam) {
       const res = mutate((d) => engine.finishExam(d, exam));
       report(res.outcome);
-      return res.exam;
+      return res;
     },
 
     reviewCard(cardId, grade) {
