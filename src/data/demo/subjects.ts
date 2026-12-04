@@ -95,11 +95,15 @@ export function findTopic(id: string) {
 }
 
 /** Cores de apoio para gráficos (derivadas da paleta MAUV). */
+/**
+ * Cores categóricas das disciplinas (ordem fixa, validada para daltonismo e
+ * contraste com scripts de validação de paleta). Sempre acompanhadas de rótulo.
+ */
 export const SUBJECT_COLORS: Record<string, string> = {
-  port: "#A982A8",
-  const: "#17172A",
-  adm: "#D78BC7",
-  rlm: "#6E6A8F",
-  info: "#3B9A76",
-  admpub: "#D5A44D",
+  port: "#7A55D6",
+  const: "#E0703A",
+  adm: "#12A88A",
+  rlm: "#B5820A",
+  info: "#D45A97",
+  admpub: "#2F7FD8",
 };
