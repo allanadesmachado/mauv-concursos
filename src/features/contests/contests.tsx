@@ -16,6 +16,8 @@ import { ConfirmDialog } from "@/components/ui/dialog";
 import { Field, Segmented, Select } from "@/components/ui/form";
 import { Badge, EmptyState, PageHeader, Panel, PanelHeader, Ring } from "@/components/ui/primitives";
 import { ContestForm } from "./contest-form";
+import type { EditalDraft } from "@/domain/editais/parse-edital";
+import { authHeader } from "@/services/supabase/client";
 
 type Tab = "concursos" | "comparar" | "importar";
 
@@ -30,8 +32,11 @@ export function Contests() {
   const [prefill, setPrefill] = useState<string | undefined>();
   const [formKey, setFormKey] = useState(0);
 
-  function openForm(c?: Contest, note?: string) {
+  const [draft, setDraft] = useState<Contest | undefined>();
+
+  function openForm(c?: Contest, note?: string, fromPdf?: Contest) {
     setEditing(c);
+    setDraft(fromPdf);
     setPrefill(note);
     setFormKey((k) => k + 1);
     setFormOpen(true);
@@ -62,12 +67,17 @@ export function Contests() {
 
       {tab === "concursos" && <ContestList onEdit={(c) => openForm(c)} onAdd={() => openForm()} />}
       {tab === "comparar" && <Compare />}
-      {tab === "importar" && <ImportPdf onManual={(name) => openForm(undefined, `Arquivo de referência: ${name}`)} />}
+      {tab === "importar" && (
+        <ImportPdf
+          onManual={(name) => openForm(undefined, `Arquivo de referência: ${name}`)}
+          onDraft={(c) => openForm(undefined, undefined, c)}
+        />
+      )}
 
       <ContestForm
         key={formKey}
         open={formOpen}
-        initial={editing}
+        initial={editing ?? draft}
         prefillNote={prefill}
         onClose={() => setFormOpen(false)}
         onSave={(c) => {
@@ -356,10 +366,77 @@ function ExclusiveList({ ids }: { ids: string[] }) {
   );
 }
 
-function ImportPdf({ onManual }: { onManual: (fileName: string) => void }) {
+interface ExtractResponse {
+  draft: EditalDraft;
+  method: "regras" | "ia";
+  pages: number;
+  warnings: string[];
+}
+
+function draftToContest(d: EditalDraft, fileName: string, method: ExtractResponse["method"]): Contest {
+  const notes = [
+    `Lido automaticamente de "${fileName}" (${method === "ia" ? "com IA" : "por regras"}). Confira os dados no edital oficial.`,
+    d.otherSubjects.length ? `Outras disciplinas do edital (fora do catálogo): ${d.otherSubjects.join(", ")}.` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+  return {
+    id: "",
+    name: d.name ?? "",
+    organization: d.organization ?? "",
+    board: d.board ?? "",
+    boardStyle: d.boardStyle,
+    examDate: d.examDate,
+    salary: d.salary,
+    education: d.education ?? "medio",
+    status: "acompanhamento",
+    favorite: true,
+    subjects: d.subjects,
+    notes,
+    isDemo: false,
+    createdAt: new Date().toISOString(),
+  };
+}
+
+function ImportPdf({ onManual, onDraft }: { onManual: (fileName: string) => void; onDraft: (c: Contest) => void }) {
   const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<ExtractResponse | null>(null);
+
+  async function read() {
+    if (!file) return;
+    setLoading(true);
+    setError("");
+    setResult(null);
+    try {
+      const body = new FormData();
+      body.append("arquivo", file);
+      const res = await fetch("/api/editais/extrair", { method: "POST", body, headers: await authHeader() });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error ?? "Não foi possível ler o edital.");
+      setResult(data as ExtractResponse);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Não foi possível ler o edital.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const d = result?.draft;
+  const found = d
+    ? ([
+        ["Cargo", d.name],
+        ["Órgão", d.organization],
+        ["Banca", d.board],
+        ["Data da prova", d.examDate ? formatShortDate(d.examDate) : undefined],
+        ["Remuneração", d.salary ? formatCurrency(d.salary) : undefined],
+        ["Escolaridade", d.education ? EDUCATION_LABEL[d.education] : undefined],
+        ["Disciplinas", d.subjects.length ? d.subjects.map((s) => getSubject(s.subjectId).name).join(", ") : undefined],
+      ] as const)
+    : [];
+
   return (
     <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
       <Panel className="p-5">
@@ -371,9 +448,15 @@ function ImportPdf({ onManual }: { onManual: (fileName: string) => void }) {
           id="pdf-input"
           onChange={(e) => {
             const f = e.target.files?.[0];
+            setResult(null);
             if (!f) return;
             if (f.type !== "application/pdf") {
               setError("Selecione um arquivo PDF.");
+              setFile(null);
+              return;
+            }
+            if (f.size > 20 * 1024 * 1024) {
+              setError("O PDF passa de 20 MB.");
               setFile(null);
               return;
             }
@@ -387,28 +470,56 @@ function ImportPdf({ onManual }: { onManual: (fileName: string) => void }) {
         >
           <FileUp size={28} className="text-mauve" />
           <p className="mt-3 text-[15px] font-medium">{file ? file.name : "Selecione o PDF do edital"}</p>
-          <p className="mt-1 text-[12.5px] text-ink-3">{file ? `${(file.size / 1024 / 1024).toFixed(1)} MB · lido apenas neste dispositivo` : "O arquivo não é enviado para nenhum servidor"}</p>
+          <p className="mt-1 text-[12.5px] text-ink-3">
+            {file ? `${(file.size / 1024 / 1024).toFixed(1)} MB` : "Até 20 MB. O arquivo é lido e descartado, sem ficar guardado no servidor."}
+          </p>
         </label>
         {error && <p className="mt-2 text-[13px] text-danger">{error}</p>}
-        {file && (
-          <div className="mt-4 animate-rise rounded-[12px] bg-warning-soft/70 p-4 text-[13.5px] leading-relaxed">
-            <p className="font-semibold">Extração automática ainda não disponível</p>
-            <p className="mt-1 text-ink-2">
-              A leitura automática de disciplinas, datas e cargos a partir do PDF está planejada para uma próxima versão. Por enquanto, cadastre os dados manualmente; o nome do arquivo fica registrado nas observações.
-            </p>
-            <Button className="mt-3" size="sm" onClick={() => onManual(file.name)}>
+        {file && !result && (
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button size="sm" onClick={read} disabled={loading}>
+              {loading ? "Lendo o edital…" : "Ler edital"}
+            </Button>
+            <Button size="sm" variant="ghost" onClick={() => onManual(file.name)}>
               Cadastrar manualmente
+            </Button>
+          </div>
+        )}
+        {result && d && file && (
+          <div className="mt-4 animate-rise rounded-[12px] bg-lilac-soft/50 p-4 text-[13.5px] leading-relaxed">
+            <p className="font-semibold">
+              Encontramos isto em {result.pages} página(s) {result.method === "ia" ? "(leitura com IA)" : "(leitura por regras)"}
+            </p>
+            <dl className="mt-2 grid gap-1">
+              {found.map(([label, value]) => (
+                <div key={label} className="flex gap-2">
+                  <dt className="w-28 shrink-0 text-ink-3">{label}</dt>
+                  <dd className={cn(!value && "text-ink-3")}>{value ?? "não encontrado"}</dd>
+                </div>
+              ))}
+            </dl>
+            {d.otherSubjects.length > 0 && (
+              <p className="mt-2 text-[12.5px] text-ink-3">Fora do catálogo da MAUV: {d.otherSubjects.join(", ")}.</p>
+            )}
+            {result.warnings.map((w) => (
+              <p key={w} className="mt-2 text-[12.5px] text-warning">
+                {w}
+              </p>
+            ))}
+            <p className="mt-2 text-[12.5px] text-ink-3">A leitura automática pode errar. Você revisa tudo antes de salvar.</p>
+            <Button className="mt-3" size="sm" onClick={() => onDraft(draftToContest(d, file.name, result.method))}>
+              Revisar e cadastrar
             </Button>
           </div>
         )}
       </Panel>
       <Panel className="p-5">
-        <p className="text-[14px] font-semibold">Como vai funcionar</p>
+        <p className="text-[14px] font-semibold">Como funciona</p>
         <ol className="mt-3 space-y-3 text-[13px] text-ink-2">
           {[
             "Você envia o PDF do edital oficial.",
-            "A MAUV identifica cargos, datas, banca e o conteúdo programático.",
-            "Você revisa e confirma as informações antes de salvar.",
+            "A MAUV identifica cargo, órgão, banca, data da prova, remuneração e o conteúdo programático.",
+            "Você revisa e corrige as informações antes de salvar.",
             "Disciplinas e assuntos passam a alimentar o planejamento e a comparação entre editais.",
           ].map((t, i) => (
             <li key={t} className="flex gap-3">
@@ -418,7 +529,7 @@ function ImportPdf({ onManual }: { onManual: (fileName: string) => void }) {
           ))}
         </ol>
         <p className="mt-4 flex items-center gap-2 text-[12px] text-ink-3">
-          <CalendarDays size={13} /> Status: integração planejada
+          <CalendarDays size={13} /> PDFs escaneados (só imagem) ainda não são lidos.
         </p>
       </Panel>
     </div>

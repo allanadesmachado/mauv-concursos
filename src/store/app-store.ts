@@ -60,6 +60,8 @@ interface AppStore {
   // sessão
   startDemo(): void;
   resetAll(): void;
+  /** Troca todo o estado (usado ao trazer os dados da conta na sincronização). */
+  replaceState(state: StudyState): void;
   completeOnboarding(input: OnboardingInput): void;
 
   // estudo
@@ -165,6 +167,13 @@ export const useAppStore = create<AppStore>((set, get) => {
       set({ state });
       persist(state);
       get().notify({ tone: "info", title: "Modo demonstração ativado", description: "Você está explorando com dados fictícios da Ana Beatriz." });
+    },
+
+    replaceState(next) {
+      const state = structuredClone(next);
+      if (state.onboarded) engine.ensureMissions(state, toDateKey(new Date()));
+      set({ state, hydrated: true });
+      persist(state);
     },
 
     resetAll() {

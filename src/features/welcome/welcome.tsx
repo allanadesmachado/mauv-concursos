@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Logo } from "@/components/layout/logo";
 import { Button, LinkButton } from "@/components/ui/button";
 import { useAppStore } from "@/store/app-store";
+import { isSupabaseConfigured } from "@/services/supabase/config";
 
 const QUESTIONS = [
   { q: "O que devo estudar?", a: "Prioridades calculadas a partir dos editais que você escolhe." },
@@ -78,12 +79,19 @@ export function Welcome() {
             >
               Explorar com dados de demonstração
             </Button>
+            {isSupabaseConfigured() && (
+              <LinkButton href="/entrar" variant="ghost" size="lg" className="w-full">
+                Já tenho conta: entrar
+              </LinkButton>
+            )}
           </div>
           <div className="mt-8 rounded-[14px] bg-lilac-soft/70 p-4 text-[13px] leading-relaxed text-ink-2">
             <p className="font-medium text-ink">Sobre esta versão</p>
             <p className="mt-1">
-              Seus dados ficam salvos apenas neste navegador; contas com login e sincronização entram em uma próxima etapa. Concursos e questões exibidos são
-              demonstrativos e fictícios, criados para apresentar a plataforma.
+              {isSupabaseConfigured()
+                ? "Seus dados ficam salvos neste navegador e, se você entrar com seu e-mail, também na sua conta, para usar em outros dispositivos."
+                : "Seus dados ficam salvos apenas neste navegador."}{" "}
+              Os concursos de exemplo e as questões demonstrativas são fictícios, criados para apresentar a plataforma.
             </p>
           </div>
         </div>

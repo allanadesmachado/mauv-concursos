@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Select } from "@/components/ui/form";
 import { EmptyState, PageHeader, Panel, ProgressBar } from "@/components/ui/primitives";
 import { QuestionCard } from "./question-card";
+import { usePackStore } from "@/services/questions/packs";
 import { cn } from "@/lib/cn";
 
 type Status = "todas" | "nao-resolvidas" | "acertei" | "errei" | "favoritas";
@@ -31,6 +32,8 @@ const EMPTY: Filters = { subject: "", topic: "", board: "", contest: "", year: "
 
 export function QuestionBank() {
   const params = useSearchParams();
+  const packs = usePackStore((s) => s.packs);
+  const licensedCount = packs.reduce((n, p) => n + p.questions.length, 0);
   const [filters, setFilters] = useState<Filters>(() => ({
     ...EMPTY,
     subject: params.get("disciplina") ?? "",
@@ -76,7 +79,7 @@ export function QuestionBank() {
     });
     // A lista só é recalculada quando os filtros mudam, para a questão atual não "sumir" após responder.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filters, contests]);
+  }, [filters, contests, packs]);
 
   const q = list[Math.min(index, list.length - 1)];
   const subjectTopics = SUBJECTS.find((s) => s.id === filters.subject)?.topics ?? [];
@@ -188,7 +191,7 @@ export function QuestionBank() {
     <div>
       <PageHeader
         title="Banco de questões"
-        description={`${QUESTIONS.length} questões demonstrativas originais. Cada resposta atualiza seu domínio, suas missões e seu XP.`}
+        description={`${QUESTIONS.filter((q) => q.source === "demo").length} questões demonstrativas originais${licensedCount ? ` e ${licensedCount} licenciadas` : ""}. Cada resposta atualiza seu domínio, suas missões e seu XP.`}
         action={
           <Button variant="secondary" className="lg:hidden" icon={<Filter size={16} />} onClick={() => setFiltersOpen(true)}>
             Filtros{activeCount ? ` (${activeCount})` : ""}

@@ -1,5 +1,7 @@
 import type { BoardStyle, Difficulty, Question } from "@/domain/types";
-import { getTopic } from "./subjects";
+import { ALL_TOPICS, getTopic } from "./subjects";
+
+const ALL_TOPIC_IDS = ALL_TOPICS.map((t) => t.id);
 
 /**
  * QUESTÕES DEMONSTRATIVAS ORIGINAIS
@@ -823,12 +825,43 @@ export const QUESTIONS: Question[] = [
   ),
 ];
 
+const DEMO_COUNT = QUESTIONS.length;
 const questionMap = new Map(QUESTIONS.map((q) => [q.id, q]));
 
+/**
+ * Substitui as questões licenciadas em uso (as demonstrativas ficam sempre).
+ * O array QUESTIONS é atualizado no lugar para que todas as telas e sorteios o vejam.
+ */
+export function setLicensedQuestions(licensed: Question[]): void {
+  QUESTIONS.splice(DEMO_COUNT, QUESTIONS.length - DEMO_COUNT, ...licensed);
+  for (const q of licensed) questionMap.set(q.id, q);
+}
+
+export function findQuestion(id: string): Question | undefined {
+  return questionMap.get(id);
+}
+
+/**
+ * Retorna a questão pelo id. Se ela veio de um pacote licenciado que foi removido,
+ * devolve um aviso no lugar, para que o histórico continue abrindo sem erro.
+ */
 export function getQuestion(id: string): Question {
   const q = questionMap.get(id);
-  if (!q) throw new Error(`Questão desconhecida: ${id}`);
-  return q;
+  if (q) return q;
+  if (!id.startsWith("pack:")) throw new Error(`Questão desconhecida: ${id}`);
+  return {
+    id,
+    topicId: ALL_TOPIC_IDS[0],
+    subjectId: getTopic(ALL_TOPIC_IDS[0]).subjectId,
+    boardStyle: "fgv",
+    difficulty: "medio",
+    year: 2026,
+    statement: "Esta questão pertencia a um pacote licenciado que foi removido deste dispositivo.",
+    options: [{ id: "a", text: "Indisponível" }],
+    answerId: "a",
+    explanation: "Importe o pacote novamente para ver o conteúdo.",
+    source: "licenciada",
+  };
 }
 
 export const BOARD_STYLE_LABEL: Record<BoardStyle, string> = {

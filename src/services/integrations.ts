@@ -1,8 +1,12 @@
 /**
  * STATUS DAS INTEGRAÇÕES EXTERNAS
  * Fonte única de verdade para a interface mostrar, com honestidade, o que está
- * funcionando de verdade e o que ainda depende de integração futura.
+ * funcionando de verdade e o que depende de configuração.
  */
+
+import { isSupabaseConfigured } from "./supabase/config";
+
+export { isSupabaseConfigured };
 
 export type IntegrationStatus = "ativo" | "nao-configurado" | "planejado";
 
@@ -13,44 +17,58 @@ export interface IntegrationInfo {
   description: string;
 }
 
-/** Variáveis públicas (NEXT_PUBLIC_*) são seguras para o navegador. Chaves secretas nunca ficam aqui. */
-export function isSupabaseConfigured(): boolean {
-  return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+export interface IntegrationContext {
+  /** A IA está ligada no servidor (vem de /api/status). */
+  ai: boolean;
+  /** E-mail da conta logada, se houver. */
+  signedInAs?: string | null;
+  /** Quantidade de pacotes licenciados importados. */
+  packCount: number;
 }
 
-export function integrations(): IntegrationInfo[] {
+export function integrations(ctx: IntegrationContext): IntegrationInfo[] {
+  const supabase = isSupabaseConfigured();
   return [
     {
       id: "storage",
       name: "Armazenamento",
       status: "ativo",
-      description: "Seus dados ficam salvos neste navegador (modo local).",
+      description: "Seus dados ficam salvos neste navegador e funcionam mesmo sem internet.",
     },
     {
       id: "supabase",
       name: "Contas e sincronização (Supabase)",
-      status: "planejado",
-      description: isSupabaseConfigured()
-        ? "Variáveis encontradas, mas a conexão ainda não foi implementada nesta versão."
-        : "Login real e sincronização entre dispositivos. Esquema do banco preparado; conexão ainda não implementada.",
+      status: supabase ? "ativo" : "nao-configurado",
+      description: !supabase
+        ? "Login por e-mail e sincronização entre dispositivos prontos no código; falta ligar o projeto Supabase deste site."
+        : ctx.signedInAs
+          ? `Conectado como ${ctx.signedInAs}. Seu progresso é salvo na conta.`
+          : "Entre com seu e-mail para salvar o progresso na conta e usar em outros dispositivos.",
     },
     {
       id: "ai",
       name: "Modelos de IA",
-      status: "planejado",
-      description: "A MAUV Intelligence usa regras transparentes. Um provedor de IA poderá ser plugado no servidor, sem expor chaves.",
+      status: ctx.ai ? "ativo" : "nao-configurado",
+      description: ctx.ai
+        ? "A MAUV Intelligence escreve análises semanais e ajuda a ler editais. Roda no servidor, sem expor chaves."
+        : "As recomendações usam regras transparentes. A análise com IA aparece quando a chave do provedor for configurada no servidor.",
     },
     {
       id: "questions",
       name: "Fornecedores licenciados de questões",
-      status: "planejado",
-      description: "O banco atual contém apenas questões demonstrativas originais.",
+      status: ctx.packCount > 0 ? "ativo" : "nao-configurado",
+      description:
+        ctx.packCount > 0
+          ? `${ctx.packCount} pacote(s) licenciado(s) importado(s), além das questões demonstrativas originais.`
+          : "Importação de pacotes licenciados pronta. Por enquanto, o banco tem só questões demonstrativas originais.",
     },
     {
       id: "pdf",
       name: "Leitura de editais em PDF",
-      status: "planejado",
-      description: "Extração automática de disciplinas e datas a partir do PDF do edital.",
+      status: "ativo",
+      description: ctx.ai
+        ? "Extrai cargo, banca, data, remuneração e disciplinas do PDF com regras e IA. Você revisa antes de salvar."
+        : "Extrai cargo, banca, data, remuneração e disciplinas do PDF por regras. Você revisa antes de salvar.",
     },
   ];
 }

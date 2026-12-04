@@ -75,7 +75,7 @@ export function ContestForm({
       return;
     }
     onSave({
-      id: initial?.id ?? uid("concurso"),
+      id: initial?.id || uid("concurso"),
       name: name.trim(),
       organization: organization.trim(),
       board: board.trim(),
@@ -97,14 +97,14 @@ export function ContestForm({
       open={open}
       onClose={onClose}
       size="lg"
-      title={initial ? "Editar concurso" : "Cadastrar concurso"}
-      description="Registre as informações do edital. Os dados ficam salvos neste navegador."
+      title={initial?.id ? "Editar concurso" : "Cadastrar concurso"}
+      description={initial && !initial.id ? "Confira os dados lidos do PDF e corrija o que for preciso antes de salvar." : "Registre as informações do edital."}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
             Cancelar
           </Button>
-          <Button onClick={submit}>{initial ? "Salvar alterações" : "Cadastrar concurso"}</Button>
+          <Button onClick={submit}>{initial?.id ? "Salvar alterações" : "Cadastrar concurso"}</Button>
         </>
       }
     >
