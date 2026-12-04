@@ -138,9 +138,14 @@ export const useAppStore = create<AppStore>((set, get) => {
     for (const t of outcomeToasts(o)) get().notify(t);
   }
 
+  // No navegador, o estado salvo é carregado na criação da store (sem esperar um efeito).
+  const isBrowser = typeof window !== "undefined";
+  const initial = (isBrowser && localRepository.load()) || emptyState();
+  if (isBrowser && initial.onboarded) engine.ensureMissions(initial, toDateKey(new Date()));
+
   return {
-    state: emptyState(),
-    hydrated: false,
+    state: initial,
+    hydrated: isBrowser,
     saveError: false,
     toasts: [],
     repository: localRepository,

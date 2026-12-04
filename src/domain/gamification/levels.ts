@@ -7,11 +7,11 @@ export interface Level {
 
 export const LEVELS: Level[] = [
   { index: 1, name: "Iniciante", minXp: 0, tagline: "Construindo a base e o hábito." },
-  { index: 2, name: "Explorador", minXp: 600, tagline: "Conhecendo o terreno de cada disciplina." },
-  { index: 3, name: "Estrategista", minXp: 1800, tagline: "Estudando com método e prioridade." },
-  { index: 4, name: "Especialista", minXp: 4000, tagline: "Domínio consistente nos temas centrais." },
-  { index: 5, name: "Competidor", minXp: 7500, tagline: "Preparado para disputar as vagas." },
-  { index: 6, name: "Elite", minXp: 12500, tagline: "Excelência sustentada e revisão afiada." },
+  { index: 2, name: "Explorador", minXp: 1000, tagline: "Conhecendo o terreno de cada disciplina." },
+  { index: 3, name: "Estrategista", minXp: 3000, tagline: "Estudando com método e prioridade." },
+  { index: 4, name: "Especialista", minXp: 7000, tagline: "Domínio consistente nos temas centrais." },
+  { index: 5, name: "Competidor", minXp: 14000, tagline: "Preparado para disputar as vagas." },
+  { index: 6, name: "Elite", minXp: 25000, tagline: "Excelência sustentada e revisão afiada." },
 ];
 
 export interface LevelProgress {
