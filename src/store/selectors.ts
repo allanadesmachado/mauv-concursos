@@ -50,7 +50,8 @@ export function selectStats(state: StudyState, today: ISODate) {
     questions: state.attempts.length,
     accuracy: state.attempts.length ? correct / state.attempts.length : 0,
     masteryNow: Math.round(masteryNow),
-    evolution: Math.round(masteryNow - masteryPast),
+    /** null quando ainda não há histórico de 14 dias para comparar. */
+    evolution: pastAttempts.length ? Math.round(masteryNow - masteryPast) : null,
     xpToday: state.xpLedger.filter((e) => toDateKey(e.at) === today).reduce((s, e) => s + e.amount, 0),
   };
 }

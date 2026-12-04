@@ -66,7 +66,7 @@ function LevelCard({ compact = false }: { compact?: boolean }) {
       <ProgressBar value={progress} tone="rose" size="sm" className="mt-3 bg-white/10" label="Progresso até o próximo nível" />
       {!compact && (
         <p className="mt-2 text-[11.5px] text-white/55 tabular">
-          {next ? `${formatNumber(xpIntoLevel)} / ${formatNumber(xpForNext)} XP para ${next.name}` : `${formatNumber(totalXp)} XP · nível máximo`}
+          {next ? `${formatNumber(totalXp)} XP · faltam ${formatNumber(xpForNext - xpIntoLevel)} para ${next.name}` : `${formatNumber(totalXp)} XP · nível máximo`}
         </p>
       )}
     </Link>

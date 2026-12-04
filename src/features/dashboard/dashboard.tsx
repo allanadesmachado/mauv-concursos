@@ -74,9 +74,9 @@ export function Dashboard() {
         <SummaryStat label="Questões resolvidas" value={formatNumber(stats.questions)} hint={stats.questions ? `${Math.round(stats.accuracy * 100)}% de acerto` : "Comece pelo banco"} />
         <SummaryStat
           label="Evolução em 14 dias"
-          value={`${stats.evolution >= 0 ? "+" : ""}${stats.evolution} p.p.`}
+          value={stats.evolution === null ? "—" : `${stats.evolution >= 0 ? "+" : ""}${stats.evolution} p.p.`}
           hint={`Domínio médio: ${stats.masteryNow}%`}
-          tone={stats.evolution > 0 ? "up" : undefined}
+          tone={stats.evolution !== null && stats.evolution > 0 ? "up" : undefined}
         />
       </Panel>
 

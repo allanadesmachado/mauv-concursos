@@ -184,3 +184,23 @@ describe("editais e inteligência", () => {
     expect(insights.some((i) => i.kind === "ritmo")).toBe(true);
   });
 });
+
+describe("diagnóstico inicial", () => {
+  it("alimenta o domínio sem gerar XP", () => {
+    const s = emptyState();
+    const qs = SUBJECTS.map((sub) => QUESTIONS.find((q) => q.subjectId === sub.id)!);
+    finishExam(s, {
+      kind: "diagnostico",
+      templateId: "diagnostico",
+      title: "Diagnóstico inicial",
+      questionIds: qs.map((q) => q.id),
+      answers: Object.fromEntries(qs.map((q) => [q.id, q.answerId])),
+      flagged: [],
+      startedAt: AT,
+      finishedAt: AT,
+      timeUsedSec: 0,
+    });
+    expect(s.attempts).toHaveLength(qs.length);
+    expect(s.xpLedger.filter((e) => e.rule !== "conquista")).toHaveLength(0);
+  });
+});

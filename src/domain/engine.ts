@@ -102,7 +102,7 @@ function recordAttempt(state: StudyState, questionId: string, selectedId: string
   }
   // Subir de faixa de domínio é recompensado uma vez por faixa e assunto.
   const after = computeTopicMastery(q.topicId, state.attempts, today);
-  if (BAND_RANK[after.band] > BAND_RANK[before.band] && BAND_RANK[after.band] >= 2) {
+  if (source !== "diagnostico" && BAND_RANK[after.band] > BAND_RANK[before.band] && BAND_RANK[after.band] >= 2) {
     grantXp(state, "dominio-evoluiu", `dominio:${q.topicId}:${after.band}`, at, {
       label: after.band === "dominado" ? "Assunto dominado" : "Domínio em progresso",
     });
