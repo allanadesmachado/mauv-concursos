@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { AlertCircle, Bookmark, BookmarkCheck, BookOpenCheck, ChevronDown, Clock, Layers, ListChecks } from "lucide-react";
 import type { Flashcard } from "@/domain/types";
 import { useAppStore } from "@/store/app-store";
-import { useMemoState, useToday } from "@/store/selectors";
+import { useMemoState } from "@/store/selectors";
 import { SUBJECTS, getSubject, getTopic, findTopic } from "@/data/demo/subjects";
 import { FLASHCARDS, getSummary } from "@/data/demo/content";
 import { QUESTIONS } from "@/data/demo/questions";
@@ -28,7 +28,6 @@ export function StudyCenter() {
   const toggleFavorite = useAppStore((s) => s.toggleFavorite);
   const markRead = useAppStore((s) => s.markRead);
   const completeSession = useAppStore((s) => s.completeSession);
-  const today = useToday();
 
   const session = state.sessions.find((s) => s.id === params.get("sessao"));
   const initialTopic =
@@ -262,7 +261,6 @@ export function StudyCenter() {
               </Panel>
             </div>
           </div>
-          <span className="sr-only">Hoje: {today}</span>
         </div>
       </div>
     </div>

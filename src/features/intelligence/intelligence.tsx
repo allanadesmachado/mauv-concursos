@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { CalendarClock, Cpu, Info, Lightbulb } from "lucide-react";
 import { useAppStore } from "@/store/app-store";
-import { useMemoState, useToday } from "@/store/selectors";
+import { useMemoState } from "@/store/selectors";
 import { buildDiagnosis } from "@/domain/intelligence/diagnosis";
 import { ruleBasedProvider, type InsightKind } from "@/domain/intelligence/insights";
 import { overdueSessions, subjectPriorities } from "@/domain/planning/planner";
@@ -31,7 +31,6 @@ const FILTER_LABEL: Partial<Record<InsightKind, string>> = {
 };
 
 export function Intelligence() {
-  const today = useToday();
   const isDemo = useAppStore((s) => s.state.isDemo);
   const plan = useAppStore((s) => s.state.plan);
   const dx = useMemoState(buildDiagnosis);
@@ -142,7 +141,7 @@ export function Intelligence() {
         )}
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
         <Panel>
           <PanelHeader title="Replanejamento" description="Reorganize o cronograma quando a rotina sair do previsto." />
           <div className="space-y-4 px-5 pb-5">

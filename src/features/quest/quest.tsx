@@ -134,8 +134,12 @@ export function Quest() {
                     style={{ height: 24 + l.index * 16 }}
                     aria-hidden
                   />
-                  <span className={cn("text-[11px] leading-tight", isCurrent ? "text-rose" : reached ? "text-white/80" : "text-white/40")}>{l.name}</span>
-                  <span className="text-[10px] text-white/35 tabular">{formatNumber(l.minXp)}</span>
+                  <span title={l.name} className={cn("w-full truncate text-[11px] leading-tight", isCurrent ? "text-rose" : reached ? "text-white/80" : "text-white/40")}>
+                    <span className="sm:hidden" aria-hidden>{l.index}</span>
+                    <span className="sr-only sm:hidden">{l.name}</span>
+                    <span className="hidden sm:inline">{l.name}</span>
+                  </span>
+                  <span className="hidden text-[10px] text-white/35 tabular sm:inline">{formatNumber(l.minXp)}</span>
                 </li>
               );
             })}

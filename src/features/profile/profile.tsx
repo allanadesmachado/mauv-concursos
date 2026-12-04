@@ -100,7 +100,7 @@ export function Profile() {
         </div>
       </Panel>
 
-      <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
+      <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr] [&>*]:min-w-0">
         <Panel>
           <PanelHeader title="Dados pessoais e objetivo" />
           <form
@@ -215,7 +215,7 @@ export function Profile() {
         </Panel>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
         <Panel>
           <PanelHeader title="Histórico de evolução" description="Últimas 6 semanas" />
           <div className="overflow-x-auto px-5 pb-5">
@@ -270,7 +270,7 @@ export function Profile() {
         </Panel>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
         <Panel>
           <PanelHeader title="Notificações" description="Preferências salvas para quando os lembretes estiverem disponíveis. Nesta versão, avisos aparecem só dentro do app." />
           <div className="divide-y divide-line px-5 pb-2">

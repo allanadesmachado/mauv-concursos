@@ -115,7 +115,7 @@ export function Performance() {
         <Stat label="Melhor sequência" value={`${stats.bestStreak} dias`} hint={`Atual: ${stats.streak}`} />
       </Panel>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
         <ChartFrame
           title="Taxa de acerto por semana"
           description="Semanas sem questões aparecem como intervalo na linha."
@@ -148,7 +148,7 @@ export function Performance() {
         </ChartFrame>
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[1.1fr_1fr]">
+      <div className="grid items-start gap-6 lg:grid-cols-[1.1fr_1fr] [&>*]:min-w-0">
         <ChartFrame
           title="Acerto por disciplina"
           description="No período selecionado. A cor identifica a disciplina."

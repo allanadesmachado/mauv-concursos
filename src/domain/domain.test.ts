@@ -201,6 +201,6 @@ describe("diagnóstico inicial", () => {
       timeUsedSec: 0,
     });
     expect(s.attempts).toHaveLength(qs.length);
-    expect(s.xpLedger.filter((e) => e.rule !== "conquista")).toHaveLength(0);
+    expect(s.xpLedger.filter((e) => e.rule !== "conquista-desbloqueada")).toHaveLength(0);
   });
 });

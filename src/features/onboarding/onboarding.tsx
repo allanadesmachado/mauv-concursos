@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useEffect, useMemo, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { browser } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Check, FileText, FlaskConical, Pencil, Trash2 } from "lucide-react";
@@ -53,7 +53,7 @@ export function Onboarding() {
   const [contests, setContests] = useState<Contest[]>([]);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Contest | undefined>();
-  const questions = useMemo(diagnosticSet, []);
+  const [questions] = useState(diagnosticSet);
   const [qIndex, setQIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [skipDx, setSkipDx] = useState(false);

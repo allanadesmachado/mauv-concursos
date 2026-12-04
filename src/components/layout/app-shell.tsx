@@ -182,10 +182,8 @@ function MobileTopBar() {
 function MobileTabBar() {
   const isActive = useActive();
   const [open, setOpen] = useState(false);
-  const pathname = usePathname();
   const tabs = NAV.filter((n) => MOBILE_TABS.includes(n.href));
   const moreActive = !MOBILE_TABS.some((h) => isActive(h));
-  useEffect(() => setOpen(false), [pathname]);
   return (
     <>
       <nav aria-label="Navegação rápida" className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 backdrop-blur lg:hidden">
