@@ -11,12 +11,13 @@ import { overdueSessions, subjectPriorities } from "@/domain/planning/planner";
 import type { TopicMastery } from "@/domain/learning/mastery";
 import { findTopic, getSubject, SUBJECT_COLORS } from "@/data/demo/subjects";
 import { formatShortDate } from "@/lib/date";
-import { integrations } from "@/services/integrations";
+import { useIntegrations } from "@/services/use-integrations";
 import { ChartFrame, LineChart } from "@/components/charts/charts";
 import { LinkButton } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/form";
 import { Badge, DemoNotice, EmptyState, PageHeader, Panel, PanelHeader } from "@/components/ui/primitives";
 import { InsightCard } from "./insight-card";
+import { AIAnalysis } from "./ai-analysis";
 
 type Filter = "todas" | InsightKind;
 const FILTER_LABEL: Partial<Record<InsightKind, string>> = {
@@ -38,7 +39,7 @@ export function Intelligence() {
   const overdue = useMemoState((s, t) => overdueSessions(s.sessions, t));
   const priorities = useMemoState((s, t) => (s.plan ? subjectPriorities(s, s.plan, t).slice(0, 4) : []));
   const [filter, setFilter] = useState<Filter>("todas");
-  const ai = integrations().find((i) => i.id === "ai")!;
+  const ai = useIntegrations().find((i) => i.id === "ai")!;
 
   const kinds = [...new Set(insights.map((i) => i.kind))];
   const visible = filter === "todas" ? insights : insights.filter((i) => i.kind === filter);
@@ -59,11 +60,16 @@ export function Intelligence() {
         </span>
         <div className="min-w-0 flex-1 text-[13px] leading-relaxed text-ink-2">
           <p className="font-semibold text-ink">
-            Motor atual: {ruleBasedProvider.label} <Badge tone="info" className="ml-1 align-middle">sem modelo de IA</Badge>
+            Motor atual: {ruleBasedProvider.label}{" "}
+            <Badge tone="info" className="ml-1 align-middle">
+              {ai.status === "ativo" ? "regras + análise com IA" : "sem modelo de IA"}
+            </Badge>
           </p>
           <p>Cada recomendação vem de uma regra explícita e mostra as evidências usadas. {ai.description}</p>
         </div>
       </div>
+
+      {enough && <AIAnalysis />}
 
       {!enough ? (
         <Panel>

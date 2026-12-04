@@ -12,7 +12,10 @@ import { ACHIEVEMENTS } from "@/domain/gamification/achievements";
 import { LEVELS } from "@/domain/gamification/levels";
 import { AREA_LABEL, AVATAR_COLORS, GOAL_LABEL } from "@/domain/profile/labels";
 import { weeklySeries } from "@/domain/intelligence/performance";
-import { integrations, type IntegrationStatus } from "@/services/integrations";
+import type { IntegrationStatus } from "@/services/integrations";
+import { useIntegrations } from "@/services/use-integrations";
+import { AccountSync } from "./account-sync";
+import { QuestionPacks } from "./question-packs";
 import { formatLongDate, formatMinutes, formatShortDate, toDateKey, WEEKDAY_SHORT } from "@/lib/date";
 import { cn, formatNumber } from "@/lib/cn";
 import { Button, LinkButton } from "@/components/ui/button";
@@ -39,6 +42,7 @@ export function Profile() {
   const resetAll = useAppStore((s) => s.resetAll);
   const router = useRouter();
   const stats = useMemoState(selectStats);
+  const integrationList = useIntegrations();
   const history = useMemoState((s, t) => weeklySeries(s, t, 6));
   const user = state.user!;
 
@@ -294,9 +298,10 @@ export function Profile() {
         </Panel>
 
         <Panel>
-          <PanelHeader title="Integrações e dados" description="O que funciona hoje e o que depende de integração futura." />
+          <PanelHeader title="Integrações e dados" description="Conta, conteúdo licenciado e o que está ligado neste site." />
+          <AccountSync isDemo={state.isDemo} />
           <ul className="divide-y divide-line px-5">
-            {integrations().map((i) => {
+            {integrationList.map((i) => {
               const st = STATUS[i.status];
               return (
                 <li key={i.id} className="flex items-start justify-between gap-3 py-3">
@@ -311,7 +316,8 @@ export function Profile() {
               );
             })}
           </ul>
-          <div className="mt-2 border-t border-line px-5 py-4">
+          <QuestionPacks />
+          <div className="border-t border-line px-5 py-4">
             <p className="text-[13.5px] font-medium text-ink">Apagar dados deste navegador</p>
             <p className="mt-0.5 text-[12.5px] text-ink-3">Remove perfil, plano, respostas e progresso. Não é possível desfazer.</p>
             <Button variant="danger" size="sm" className="mt-3" onClick={() => setResetOpen(true)}>

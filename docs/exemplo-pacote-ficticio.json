@@ -1,0 +1,41 @@
+{
+  "formato": "mauv-questoes-v1",
+  "id": "exemplo-ficticio",
+  "titulo": "Pacote de exemplo (FICTÍCIO)",
+  "fornecedor": "Fornecedor Fictício",
+  "titular": "Fornecedor Fictício Ltda. (exemplo, não existe)",
+  "licenca": "Exemplo para testes. Não representa uma licença real.",
+  "validoAte": "2030-12-31",
+  "questoes": [
+    {
+      "id": "001",
+      "topicId": "port-crase",
+      "boardStyle": "fgv",
+      "difficulty": "facil",
+      "year": 2026,
+      "statement": "(Questão fictícia) Assinale a frase em que o uso do acento grave está correto.",
+      "options": [
+        { "id": "a", "text": "Fui à pé até o trabalho." },
+        { "id": "b", "text": "Entreguei o relatório à diretora." },
+        { "id": "c", "text": "Começou à chover cedo." },
+        { "id": "d", "text": "Estou disposto à ajudar." }
+      ],
+      "answerId": "b",
+      "explanation": "Há crase quando a preposição 'a' encontra o artigo 'a': entregar algo a + a diretora. Não há crase antes de palavra masculina (pé) nem de verbo (chover, ajudar)."
+    },
+    {
+      "id": "002",
+      "topicId": "rlm-porc",
+      "boardStyle": "cebraspe",
+      "difficulty": "medio",
+      "year": 2026,
+      "statement": "(Questão fictícia) Um produto que custava R$ 200,00 teve aumento de 10% e, depois, desconto de 10%. Nesse caso, o preço final é R$ 200,00.",
+      "options": [
+        { "id": "c", "text": "Certo" },
+        { "id": "e", "text": "Errado" }
+      ],
+      "answerId": "e",
+      "explanation": "Depois do aumento: 200 × 1,10 = 220. Depois do desconto: 220 × 0,90 = 198. O preço final é R$ 198,00."
+    }
+  ]
+}

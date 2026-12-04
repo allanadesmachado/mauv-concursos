@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Geist } from "next/font/google";
 import "./globals.css";
+import { SyncBoot } from "@/components/layout/sync-boot";
 
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
 const fraunces = Fraunces({
@@ -23,7 +24,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" className={`${geist.variable} ${fraunces.variable} h-full antialiased`}>
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full">
+        <SyncBoot />
+        {children}
+      </body>
     </html>
   );
 }

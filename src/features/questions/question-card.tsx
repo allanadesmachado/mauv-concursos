@@ -115,7 +115,9 @@ export function QuestionCard({
         )}
       </div>
       <footer className="border-t border-line px-5 py-2.5 text-[11.5px] text-ink-3">
-        Questão demonstrativa original ({question.year}), elaborada no formato da banca. Não é questão de prova real.
+        {question.source === "licenciada" && question.license
+          ? `Questão licenciada · ${question.license.provider} · © ${question.license.holder} · ${question.license.license}`
+          : `Questão demonstrativa original (${question.year}), elaborada no formato da banca. Não é questão de prova real.`}
       </footer>
     </article>
   );

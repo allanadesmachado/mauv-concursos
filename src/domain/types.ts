@@ -46,8 +46,17 @@ export interface Question {
   options: QuestionOption[];
   answerId: string;
   explanation: string;
-  /** Origem do conteúdo. Hoje só existe "demo"; fornecedores licenciados entram aqui no futuro. */
-  source: "demo";
+  /** Origem do conteúdo: questão demonstrativa original ou pacote de fornecedor licenciado. */
+  source: "demo" | "licenciada";
+  /** Presente apenas em questões licenciadas: quem fornece e sob qual licença. */
+  license?: QuestionLicense;
+}
+
+export interface QuestionLicense {
+  packId: string;
+  provider: string;
+  license: string;
+  holder: string;
 }
 
 export interface Flashcard {
